@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily – Plan, Focus, Wonder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>🌿 Daily</h1>
+  <div class="user" id="user">
+    <a class="btn google" href="/login">Sign in with Google</a>
+  </div>
+</header>
+<nav>
+  <button data-t="plan" class="on">Weekly Plan</button>
+  <button data-t="pomo">Pomodoro</button>
+  <button data-t="fact">Fun Fact</button>
+</nav>
+<main>
+
+<section id="plan" class="on">
+  <div class="layout">
+    <div class="card">
+      <h2>New task</h2>
+      <div class="row">
+        <input id="tn" placeholder="Task name" style="flex:1 1 100%">
+        <input id="tc" placeholder="Topic (e.g. Math)" style="flex:1 1 60%">
+        <input id="td" type="number" min="5" step="5" value="30" style="width:80px" title="Average duration (min)">
+        <span class="small">min</span>
+        <button class="btn" id="addTask" style="width:100%">Add</button>
+      </div>
+      <div class="bank" id="bank"></div>
+    </div>
+    <div><div class="week" id="week"></div></div>
+  </div>
+</section>
+
+<section id="pomo">
+  <div class="card pomo">
+    <div class="modes" id="modes">
+      <span data-m="work" class="on">Focus</span><span data-m="short">Short break</span><span data-m="long">Long break</span>
+    </div>
+    <div class="ring">
+      <svg width="240" height="240">
+        <circle cx="120" cy="120" r="108" fill="none" stroke="var(--line)" stroke-width="8"/>
+        <circle id="arc" cx="120" cy="120" r="108" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="678.6" stroke-dashoffset="0"/>
+      </svg>
+      <div class="time" id="tm">25:00</div>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="go">Start</button>
+      <button class="btn ghost" id="rs">Reset</button>
+      <button class="btn ghost" id="sk">Skip</button>
+    </div>
+    <p class="small" id="cnt">Focus sessions completed: 0</p>
+    <div class="set">
+      <label>Focus length (min)<input type="number" id="sw" min="1" max="180" value="25"></label>
+      <label>Short break (min)<input type="number" id="ss" min="1" max="60" value="5"></label>
+      <label>Long break (min)<input type="number" id="sl" min="1" max="90" value="15"></label>
+      <label>Long break every N sessions (0 = none)<input type="number" id="si" min="0" max="12" value="4"></label>
+    </div>
+  </div>
+</section>
+
+<section id="fact">
+  <div class="card fact">
+    <span class="pill">Did you know?</span>
+    <p id="ft"></p>
+    <button class="btn" id="nf">Another one ✨</button>
+  </div>
+</section>
+</main>
+<script src="/static/script.js"></script>
+</body>
+</html>
