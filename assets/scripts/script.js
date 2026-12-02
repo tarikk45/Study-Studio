@@ -154,3 +154,6 @@ $("#nf").onclick = fact; fact();
 init();
 
 console.log("trololololololololol")
+const num1 = 69
+const num2 = 31
+console.log(num1 - num2)
