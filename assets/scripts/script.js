@@ -152,3 +152,5 @@ function fact() { let i; do { i = Math.floor(Math.random() * F.length); } while 
 $("#nf").onclick = fact; fact();
 
 init();
+
+console.log("trololololololololol")
