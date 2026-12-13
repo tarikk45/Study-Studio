@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Study Studio – Plan, Focus Together</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/styling/style.css?v=2">
+  <script type="module" src="/static/client/app.js?v=2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>🌿 Study Studio</h1>
+      <span class="subtitle">Plan · Focus Together · Wonder</span>
+    </div>
+    <div class="user-area" id="userArea"></div>
+  </header>
+
+  <!-- Authentication Gate -->
+  <section id="authView" class="auth-view">
+    <div class="card auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="tab-btn on" data-auth-mode="login">Sign In</button>
+        <button type="button" class="tab-btn" data-auth-mode="register">Create Account</button>
+      </div>
+
+      <form id="authForm" class="stack" autocomplete="on">
+        <label class="field">
+          <span>Username</span>
+          <input id="authUsername" name="username" type="text" minlength="3" maxlength="24" required autocomplete="username" placeholder="e.g. alex_study">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="authPassword" name="password" type="password" minlength="8" maxlength="64" required autocomplete="current-password" placeholder="Min 8 chars, letters &amp; numbers">
+        </label>
+        <p id="authHint" class="small">Sign in to sync your weekly plan and join Pomodoro study rooms.</p>
+        <p id="authError" class="error-msg hidden" role="alert"></p>
+        <button type="submit" class="btn full" id="authSubmitBtn">Sign In</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Authenticated Application Shell -->
+  <div id="appShell" class="hidden">
+    <nav class="main-nav" aria-label="Primary navigation">
+      <button type="button" data-t="rooms" class="on">Study Rooms</button>
+      <button type="button" data-t="plan">Weekly Plan</button>
+      <button type="button" data-t="fact">Fun Fact</button>
+    </nav>
+
+    <main>
+      <!-- STUDY ROOMS TAB (Pomodoro + Members + Chat) -->
+      <section id="rooms" class="panel on">
+        <!-- Room Lobby -->
+        <div id="roomLobby" class="lobby-grid">
+          <div class="card">
+            <h2>Create a Study Room</h2>
+            <p class="small">Start a synchronized Pomodoro session for up to 4 people. As the room admin, you control the timer for everyone.</p>
+            <form id="createRoomForm" class="stack mt-12">
+              <label class="field">
+                <span>Room Name</span>
+                <input id="createRoomName" type="text" minlength="2" maxlength="50" required placeholder="e.g. Finals Sprint">
+              </label>
+              <button type="submit" class="btn">Create Room</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Join with Room Code</h2>
+            <p class="small">Enter the 8-character invite code shared by your study partner.</p>
+            <form id="joinRoomForm" class="stack mt-12">
+              <label class="field">
+                <span>Invite Code</span>
+                <input id="joinRoomCode" type="text" minlength="6" maxlength="12" required placeholder="e.g. K7M9P2XQ" class="code-input">
+              </label>
+              <button type="submit" class="btn">Join Room</button>
+            </form>
+          </div>
+
+          <div class="card lobby-wide">
+            <div class="row-between">
+              <h2>Your Active Rooms</h2>
+              <button type="button" class="btn ghost sm" id="refreshRoomsBtn">Refresh</button>
+            </div>
+            <p id="lobbyError" class="error-msg hidden" role="alert"></p>
+            <div id="myRoomsList" class="rooms-list mt-12"></div>
+          </div>
+        </div>
+
+        <!-- Active Study Room -->
+        <div id="activeRoom" class="hidden">
+          <div class="card room-header">
+            <div class="room-title-group">
+              <h2 id="activeRoomName" class="no-margin"></h2>
+              <div class="row mt-6">
+                <span class="pill code-pill">Code: <strong id="activeRoomCode"></strong></span>
+                <button type="button" class="btn ghost sm" id="copyCodeBtn">Copy Code</button>
+                <span class="pill" id="roomCapacityBadge">1 / 4 members</span>
+                <span class="pill status-pill" id="wsStatusBadge">Connecting…</span>
+              </div>
+            </div>
+            <div class="row">
+              <button type="button" class="btn ghost sm" id="backToLobbyBtn">All Rooms</button>
+              <button type="button" class="btn danger sm" id="leaveRoomBtn">Leave Room</button>
+            </div>
+          </div>
+
+          <p id="roomError" class="error-msg hidden mt-12" role="alert"></p>
+
+          <div class="room-grid mt-16">
+            <!-- Synchronized Pomodoro Timer -->
+            <div class="card pomo">
+              <div class="row-between mb-12">
+                <span class="pill" id="roleBadge">Member</span>
+                <span class="small" id="adminNotice"></span>
+              </div>
+
+              <div class="modes" id="modes">
+                <button type="button" class="mode-btn on" data-m="work">Focus</button>
+                <button type="button" class="mode-btn" data-m="short">Short break</button>
+                <button type="button" class="mode-btn" data-m="long">Long break</button>
+              </div>
+
+              <div class="ring">
+                <svg width="240" height="240" viewBox="0 0 240 240">
+                  <circle cx="120" cy="120" r="108" class="ring-track"></circle>
+                  <circle id="arc" cx="120" cy="120" r="108" class="ring-progress"></circle>
+                </svg>
+                <div class="time" id="tm">25:00</div>
+              </div>
+
+              <div class="row center">
+                <button type="button" class="btn" id="go">Start</button>
+                <button type="button" class="btn ghost" id="rs">Reset</button>
+                <button type="button" class="btn ghost" id="sk">Skip</button>
+              </div>
+
+              <p class="small mt-12" id="cnt">Focus sessions completed: 0</p>
+
+              <div class="set" id="pomoSettings">
+                <label>Focus length (min)<input type="number" id="sw" min="1" max="180" value="25"></label>
+                <label>Short break (min)<input type="number" id="ss" min="1" max="60" value="5"></label>
+                <label>Long break (min)<input type="number" id="sl" min="1" max="90" value="15"></label>
+                <label>Long break every N (0 = none)<input type="number" id="si" min="0" max="12" value="4"></label>
+              </div>
+            </div>
+
+            <!-- Right Column: Members + Chat -->
+            <div class="room-sidebar">
+              <div class="card">
+                <h2>Members (Max 4)</h2>
+                <ul id="memberList" class="member-list"></ul>
+              </div>
+
+              <div class="card chat-card">
+                <h2>Room Chat</h2>
+                <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+                <form id="chatForm" class="chat-form">
+                  <input id="chatInput" type="text" maxlength="500" placeholder="Write a message…" autocomplete="off">
+                  <button type="submit" class="btn sm">Send</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WEEKLY PLAN TAB (Preserved logic, synced to user account) -->
+      <section id="plan" class="panel">
+        <div class="layout">
+          <div class="card">
+            <h2>New task</h2>
+            <div class="row">
+              <input id="tn" class="flex-full" maxlength="120" placeholder="Task name">
+              <input id="tc" class="flex-grow" maxlength="60" placeholder="Topic (e.g. Math)">
+              <input id="td" class="dur-input" type="number" min="5" max="480" step="5" value="30" title="Average duration (min)">
+              <span class="small">min</span>
+              <button type="button" class="btn full" id="addTask">Add</button>
+            </div>
+            <div class="bank" id="bank"></div>
+          </div>
+          <div><div class="week" id="week"></div></div>
+        </div>
+      </section>
+
+      <!-- FUN FACT TAB -->
+      <section id="fact" class="panel">
+        <div class="card fact">
+          <span class="pill">Did you know?</span>
+          <p id="ft"></p>
+          <button type="button" class="btn" id="nf">Another one ✨</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
